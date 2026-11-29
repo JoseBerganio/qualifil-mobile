@@ -15,7 +15,7 @@ Resident app. No business rules on the device. Backend contracts: `qualifil-back
 - Expo navigation (auth stack and resident tabs), `SecureStore` for tokens, generated API client.
 - Register (barangay selection, **privacy consent screen**) and login.
 - Home with residency banner (`UNVERIFIED`, `PENDING_REVIEW`, `VERIFIED`, `NEEDS_CORRECTION`, `REJECTED`) and residency document upload.
-- Application tracker showing the application status and a **barangay review** line (`PENDING`, `CLEARED`, `ESCALATED`) in plain wording.
+- Application tracker showing the application status.
 
 **Exit criteria**
 - Register, log in, keep the session across restarts, upload an ID image.
