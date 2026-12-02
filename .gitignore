@@ -1,0 +1,45 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+.yarn/cache
+
+# Expo / Metro
+.expo/
+.expo-shared/
+expo-env.d.ts
+.metro-health-check*
+dist/
+web-build/
+
+# export check dir from AGENTS.md verification step
+.expo-export-check/
+
+# native build output (safe even if you never prebuild)
+/android
+/ios
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# logs
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# environment
+.env
+.env*.local
+
+# TypeScript
+*.tsbuildinfo
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

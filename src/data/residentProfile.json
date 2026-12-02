@@ -1,0 +1,23 @@
+{
+  "id": "res-001",
+  "fullName": "Jose Berganio",
+  "birthdate": "May 3, 2005",
+  "age": 21,
+  "sex": "Male",
+  "civilStatus": "Single",
+  "mobile": "+63 995 242 2321",
+  "email": "berganio.ph@gmail.com",
+  "barangay": "Cabug",
+  "lgu": "CSWDO Silay",
+  "addressLine": "Brgy Cabug, Bacolod City",
+  "residencyStatus": "VERIFIED",
+  "residencyRemark": "Verified by Brgy. Cabug Proper on Nov 12, 2026",
+  "householdSize": 5,
+  "monthlyIncome": "Not yet provided",
+  "employment": "Part-time student assistant",
+  "sector": "Student • Low-income household",
+  "languagePreference": "English",
+  "validId": "PhilSys National ID",
+  "profileCompleteness": 85,
+  "missingFieldHint": "Add Household Monthly Income to unlock 100% check"
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "id": "app-101",
+    "referenceNo": "QF-2026-8841",
+    "programId": "prog-2",
+    "programTitle": "Iloilo Tertiary Educational Subsidy",
+    "agency": "City Scholarship Office",
+    "submittedDate": "Nov 24, 2026",
+    "stage": "BRGY_CLEARED",
+    "statusLabel": "Barangay Cleared • LGU Review",
+    "documentCount": 3,
+    "note": "Cleared by Brgy. Jaro Proper. Forwarded to LGU selection."
+  },
+  {
+    "id": "app-100",
+    "referenceNo": "QF-2026-7120",
+    "programId": "prog-1",
+    "programTitle": "AICS Medical & Hospitalization Aid",
+    "agency": "CSWDO • Iloilo City",
+    "submittedDate": "Nov 10, 2026",
+    "stage": "DISTRIBUTED",
+    "statusLabel": "Distributed • Cash aid released",
+    "documentCount": 3,
+    "note": "Cash assistance released on Dec 1, 2026."
+  }
+]

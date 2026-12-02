@@ -1,0 +1,222 @@
+[
+  {
+    "id": "prog-1",
+    "title": "AICS Medical & Hospitalization Aid",
+    "agency": "CSWDO • Iloilo City",
+    "benefit": "Up to ₱10,000 Cash Aid",
+    "deadline": "Open Rolling",
+    "tag": "High Match",
+    "metCount": 3,
+    "totalRules": 4,
+    "description": "Financial assistance for indigent and low-income residents covering hospital bills, medicines, and laboratory procedures.",
+    "rules": [
+      {
+        "id": "r1",
+        "label": "Verified Resident of Iloilo City",
+        "status": "MET",
+        "note": "Verified via Brgy. Jaro Proper"
+      },
+      {
+        "id": "r2",
+        "label": "Valid Government ID Uploaded",
+        "status": "MET",
+        "note": "PhilSys ID auto-consistent"
+      },
+      {
+        "id": "r3",
+        "label": "Medical Abstract / Prescription",
+        "status": "MET",
+        "note": "Document uploaded"
+      },
+      {
+        "id": "r4",
+        "label": "Monthly Household Income ≤ ₱15,000",
+        "status": "UNKNOWN",
+        "note": "Complete the income field in your profile"
+      }
+    ],
+    "requiredDocuments": [
+      {
+        "id": "req-1-1",
+        "name": "Barangay Certificate of Indigency",
+        "description": "Issued within the last six months",
+        "simulatedFileName": "barangay-indigency.jpg",
+        "fileSize": "412 KB"
+      },
+      {
+        "id": "req-1-2",
+        "name": "Valid Government ID",
+        "description": "PhilSys, driver's license, or passport",
+        "simulatedFileName": "philsys-id.jpg",
+        "fileSize": "688 KB"
+      },
+      {
+        "id": "req-1-3",
+        "name": "Medical Certificate / Clinical Abstract",
+        "description": "Hospital abstract or physician's prescription",
+        "simulatedFileName": "medical-abstract.jpg",
+        "fileSize": "741 KB"
+      }
+    ]
+  },
+  {
+    "id": "prog-2",
+    "title": "Iloilo Tertiary Educational Subsidy",
+    "agency": "City Scholarship Office",
+    "benefit": "₱5,000 / Semester",
+    "deadline": "Dec 18, 2026",
+    "tag": "Closing Soon",
+    "metCount": 4,
+    "totalRules": 4,
+    "description": "Semestral allowance for qualified college and vocational students residing in participating barangays.",
+    "rules": [
+      {
+        "id": "r1",
+        "label": "Age 17 to 25 years old",
+        "status": "MET",
+        "note": "Age 21 verified from birthdate"
+      },
+      {
+        "id": "r2",
+        "label": "Verified Barangay Residency",
+        "status": "MET",
+        "note": "Verified by Brgy. Jaro Proper"
+      },
+      {
+        "id": "r3",
+        "label": "Certificate of Enrollment (2026-2027)",
+        "status": "MET",
+        "note": "Verified school enrollment"
+      },
+      {
+        "id": "r4",
+        "label": "No Existing LGU Scholarship",
+        "status": "MET",
+        "note": "Confirmed from profile"
+      }
+    ],
+    "requiredDocuments": [
+      {
+        "id": "req-2-1",
+        "name": "Certificate of Registration (COR)",
+        "description": "Current semester enrollment form",
+        "simulatedFileName": "certificate-of-registration.jpg",
+        "fileSize": "526 KB"
+      },
+      {
+        "id": "req-2-2",
+        "name": "School ID",
+        "description": "Front and back, clearly readable",
+        "simulatedFileName": "school-id.jpg",
+        "fileSize": "355 KB"
+      },
+      {
+        "id": "req-2-3",
+        "name": "Barangay Residency Certificate",
+        "description": "Proof of residency in Jaro Proper",
+        "simulatedFileName": "barangay-residency.jpg",
+        "fileSize": "301 KB"
+      }
+    ]
+  },
+  {
+    "id": "prog-3",
+    "title": "Senior Citizen Social Pension Plus",
+    "agency": "OSCA • LGU Welfare",
+    "benefit": "₱1,500 Monthly Stipend",
+    "deadline": "Dec 30, 2026",
+    "tag": "Sectoral",
+    "metCount": 2,
+    "totalRules": 4,
+    "description": "Monthly social pension augmentation for indigent senior citizens aged 60 and above without a regular SSS or GSIS pension.",
+    "rules": [
+      {
+        "id": "r1",
+        "label": "Age 60 years old or above",
+        "status": "UNMET",
+        "note": "Applicant profile age is under 60"
+      },
+      {
+        "id": "r2",
+        "label": "OSCA Senior Citizen ID",
+        "status": "UNKNOWN",
+        "note": "Document not uploaded"
+      },
+      {
+        "id": "r3",
+        "label": "Verified Barangay Residency",
+        "status": "MET",
+        "note": "Verified by Brgy. Jaro Proper"
+      },
+      {
+        "id": "r4",
+        "label": "No Regular Pension",
+        "status": "MET",
+        "note": "Declared in profile"
+      }
+    ],
+    "requiredDocuments": [
+      {
+        "id": "req-3-1",
+        "name": "OSCA Senior Citizen ID",
+        "description": "Issued by the Office for Senior Citizens Affairs",
+        "simulatedFileName": "osca-id.jpg",
+        "fileSize": "398 KB"
+      },
+      {
+        "id": "req-3-2",
+        "name": "Birth Certificate or Senior ID",
+        "description": "PSA birth certificate preferred",
+        "simulatedFileName": "birth-certificate.jpg",
+        "fileSize": "472 KB"
+      }
+    ]
+  },
+  {
+    "id": "prog-4",
+    "title": "Micro-Enterprise Livelihood Starter Kit",
+    "agency": "PESO & Livelihood Division",
+    "benefit": "₱8,000 Seed Capital",
+    "deadline": "Jan 15, 2027",
+    "tag": "New",
+    "metCount": 3,
+    "totalRules": 3,
+    "description": "Seed capital and equipment package for displaced workers and aspiring home-based sari-sari or food vendors.",
+    "rules": [
+      {
+        "id": "r1",
+        "label": "Verified Resident of Iloilo City",
+        "status": "MET",
+        "note": "Verified by Brgy. Jaro Proper"
+      },
+      {
+        "id": "r2",
+        "label": "Unemployed or Informal Sector Worker",
+        "status": "MET",
+        "note": "Matched from profile"
+      },
+      {
+        "id": "r3",
+        "label": "Barangay Endorsement",
+        "status": "MET",
+        "note": "Eligible for barangay endorsement"
+      }
+    ],
+    "requiredDocuments": [
+      {
+        "id": "req-4-1",
+        "name": "Valid ID",
+        "description": "Any government-issued identification",
+        "simulatedFileName": "valid-id.jpg",
+        "fileSize": "612 KB"
+      },
+      {
+        "id": "req-4-2",
+        "name": "Simple Livelihood Proposal Form",
+        "description": "One-page plan for the proposed micro-business",
+        "simulatedFileName": "livelihood-proposal.jpg",
+        "fileSize": "289 KB"
+      }
+    ]
+  }
+]
