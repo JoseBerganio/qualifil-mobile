@@ -14,13 +14,43 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
 import { usePrototype } from '../context/PrototypeContext';
+import { Language } from '../types/prototype';
 
-const QUICK_PROMPTS = [
-  'Bulig sa ospital',
-  'College scholarship',
-  'Negosyo starter',
-  'Senior pension',
+const LANGUAGE_TABS: { code: Language; label: string }[] = [
+  { code: 'eng', label: 'English' },
+  { code: 'tag', label: 'Tagalog' },
+  { code: 'hil', label: 'Hiligaynon' },
 ];
+
+const QUICK_PROMPTS: Record<Language, string[]> = {
+  eng: [
+    'Help with hospital bills',
+    'College scholarship',
+    'Senior pension',
+    'PWD assistance',
+    'Solo parent support',
+  ],
+  tag: [
+    'Bulig sa ospital',
+    'Tulong sa eskwela',
+    'Pension ng senior',
+    'Tulong sa PWD',
+    'Solo parent support',
+  ],
+  hil: [
+    'Bulig sa ospital',
+    'Bulig sa eskwela',
+    'Pension sang senior',
+    'Bulig sa PWD',
+    'Solo parent support',
+  ],
+};
+
+const PLACEHOLDER: Record<Language, string> = {
+  eng: 'Type your message...',
+  tag: 'I-type ang mensahe...',
+  hil: 'I-type ang mensahe...',
+};
 
 export const ChatDiscoveryModal: React.FC = () => {
   const {
@@ -28,6 +58,8 @@ export const ChatDiscoveryModal: React.FC = () => {
     closeChat,
     chatMessages,
     sendChatMessage,
+    chatLanguage,
+    setChatLanguage,
     programs,
     openProgram,
   } = usePrototype();
@@ -61,7 +93,7 @@ export const ChatDiscoveryModal: React.FC = () => {
           <View style={styles.headerText}>
             <Text style={styles.headerTitle}>Qualifil Program Guide</Text>
             <Text style={styles.headerSubtitle}>
-              English • Tagalog • Hiligaynon
+              Ask about CSWDO Silay programs
             </Text>
           </View>
           <TouchableOpacity
@@ -73,6 +105,31 @@ export const ChatDiscoveryModal: React.FC = () => {
           </TouchableOpacity>
         </View>
 
+        <View style={styles.languageBar}>
+          {LANGUAGE_TABS.map((tab) => {
+            const active = chatLanguage === tab.code;
+            return (
+              <TouchableOpacity
+                key={tab.code}
+                style={[styles.languageTab, active && styles.languageTabActive]}
+                onPress={() => setChatLanguage(tab.code)}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active }}
+              >
+                <Text
+                  style={[
+                    styles.languageTabText,
+                    active && styles.languageTabTextActive,
+                  ]}
+                >
+                  {tab.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         <View style={styles.disclaimer}>
           <Ionicons
             name="information-circle-outline"
@@ -80,8 +137,8 @@ export const ChatDiscoveryModal: React.FC = () => {
             color={COLORS.goldDark}
           />
           <Text style={styles.disclaimerText}>
-            Preliminary guidance only. The rule engine and authorized LGU
-            personnel make the final decision.
+            Guidance only. The rule engine and authorized CSWDO Silay personnel
+            make the final decision.
           </Text>
         </View>
 
@@ -183,7 +240,7 @@ export const ChatDiscoveryModal: React.FC = () => {
             contentContainerStyle={styles.quickRow}
             keyboardShouldPersistTaps="handled"
           >
-            {QUICK_PROMPTS.map((prompt) => (
+            {QUICK_PROMPTS[chatLanguage].map((prompt) => (
               <TouchableOpacity
                 key={prompt}
                 style={styles.quickChip}
@@ -200,7 +257,7 @@ export const ChatDiscoveryModal: React.FC = () => {
               style={styles.input}
               value={input}
               onChangeText={setInput}
-              placeholder="Type your message..."
+              placeholder={PLACEHOLDER[chatLanguage]}
               placeholderTextColor={COLORS.textMuted}
               onSubmitEditing={() => handleSend()}
               returnKeyType="send"
@@ -256,8 +313,7 @@ const styles = StyleSheet.create({
   },
   headerSubtitle: {
     ...TYPOGRAPHY.caption,
-    color: COLORS.primary,
-    fontWeight: '600',
+    color: COLORS.textSecondary,
     marginTop: 1,
   },
   closeButton: {
@@ -267,6 +323,38 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  languageBar: {
+    flexDirection: 'row',
+    gap: SPACING.sm,
+    paddingHorizontal: SPACING.screenX,
+    paddingVertical: SPACING.md,
+    backgroundColor: COLORS.surface,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+  languageTab: {
+    flex: 1,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: RADII.pill,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.background,
+  },
+  languageTabActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  languageTabText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  languageTabTextActive: {
+    color: COLORS.white,
+    fontWeight: '700',
   },
   disclaimer: {
     flexDirection: 'row',

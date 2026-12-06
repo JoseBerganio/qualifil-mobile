@@ -14,6 +14,7 @@ import { SubmissionScreen } from './src/screens/SubmissionScreen';
 import { SubmissionSuccessModal } from './src/screens/SubmissionSuccessModal';
 import { ChatDiscoveryModal } from './src/screens/ChatDiscoveryModal';
 import { DocumentPreviewModal } from './src/components/DocumentPreviewModal';
+import { ProfileEditModal } from './src/components/ProfileEditModal';
 import { FloatingNavBar } from './src/components/FloatingNavBar';
 import { FloatingChatWidget } from './src/components/FloatingChatWidget';
 
@@ -61,6 +62,7 @@ const MainNavigator: React.FC = () => {
       <ChatDiscoveryModal />
       <DocumentPreviewModal />
       <SubmissionSuccessModal />
+      <ProfileEditModal />
     </View>
   );
 };

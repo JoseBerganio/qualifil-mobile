@@ -68,6 +68,36 @@ export const DashboardScreen: React.FC = () => {
           onSeeAll={() => setTab('Programs')}
         />
 
+        {profile.profileCompleteness < 100 ? (
+          <TouchableOpacity
+            style={styles.profileNudge}
+            onPress={() => setTab('Profile')}
+            activeOpacity={0.85}
+            accessibilityLabel="Complete your profile"
+          >
+            <View style={styles.profileNudgeIcon}>
+              <Ionicons
+                name="person-circle-outline"
+                size={22}
+                color={COLORS.primary}
+              />
+            </View>
+            <View style={styles.profileNudgeText}>
+              <Text style={styles.profileNudgeTitle}>
+                Complete your profile
+              </Text>
+              <Text style={styles.profileNudgeBody}>
+                {profile.missingFieldHint}
+              </Text>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={COLORS.primary}
+            />
+          </TouchableOpacity>
+        ) : null}
+
         <DashboardHistorySection
           items={historyItems}
           onViewAll={() => setTab('History')}
@@ -139,6 +169,39 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  profileNudge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    marginHorizontal: SPACING.screenX,
+    marginTop: SPACING.sectionGap,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: COLORS.primarySoft,
+    padding: SPACING.base,
+  },
+  profileNudgeIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileNudgeText: {
+    flex: 1,
+  },
+  profileNudgeTitle: {
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  profileNudgeBody: {
+    ...TYPOGRAPHY.caption,
+    color: COLORS.textSecondary,
+    marginTop: 2,
   },
   alertDot: {
     position: 'absolute',

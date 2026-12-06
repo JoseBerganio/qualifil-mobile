@@ -2,25 +2,25 @@
   {
     "id": "app-101",
     "referenceNo": "QF-2026-8841",
-    "programId": "prog-2",
-    "programTitle": "Tertiary Educational Subsidy",
-    "agency": "CHED",
+    "programId": "prog-educational",
+    "programTitle": "Educational Financial Assistance for Tertiary Students",
+    "agency": "CSWDO Silay • Education Assistance",
     "submittedDate": "Nov 24, 2026",
     "stage": "BRGY_CLEARED",
     "statusLabel": "Barangay Cleared • LGU Review",
     "documentCount": 3,
-    "note": "Cleared by Brgy. Jaro Proper. Forwarded to LGU selection."
+    "note": "Cleared by Brgy. Hawaiian. Forwarded to CSWDO Silay for beneficiary selection."
   },
   {
     "id": "app-100",
     "referenceNo": "QF-2026-7120",
-    "programId": "prog-1",
-    "programTitle": "AICS Medical & Hospitalization Aid",
-    "agency": "CSWDO • Iloilo City",
+    "programId": "prog-aics",
+    "programTitle": "AICS – Assistance to Individuals in Crisis Situation",
+    "agency": "CSWDO Silay",
     "submittedDate": "Nov 10, 2026",
     "stage": "DISTRIBUTED",
     "statusLabel": "Distributed • Cash aid released",
     "documentCount": 3,
-    "note": "Cash assistance released on Dec 1, 2026."
+    "note": "Cash assistance released by CSWDO Silay on Dec 1, 2026."
   }
 ]

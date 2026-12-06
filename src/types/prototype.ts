@@ -17,35 +17,84 @@ export type TabName = 'Home' | 'Programs' | 'History' | 'Profile';
 
 export type FlowScreen = 'ActionPlan' | 'Submission';
 
-export type Language = 'en' | 'tl' | 'hil';
+/** Language codes used by the resident guide. */
+export type Language = 'eng' | 'tag' | 'hil';
 
-export interface EligibilityRule {
+/** Fields that the deterministic rule engine can evaluate. */
+export type RuleField =
+  | 'residencyStatus'
+  | 'age'
+  | 'monthlyIncome'
+  | 'householdSize'
+  | 'pwdStatus'
+  | 'soloParentStatus'
+  | 'studentStatus'
+  | 'document';
+
+export type RuleOperator = '==' | '!=' | '>=' | '<=' | '>' | '<' | 'EXISTS';
+
+/** Editable profile fields used by the profile management screen. */
+export type ProfileFieldKey =
+  | 'fullName'
+  | 'mobile'
+  | 'email'
+  | 'addressLine'
+  | 'householdSize'
+  | 'monthlyIncome'
+  | 'employment'
+  | 'sector'
+  | 'languagePreference'
+  | 'validId'
+  | 'isPwd'
+  | 'isSoloParent'
+  | 'isStudent';
+
+export interface ProgramRuleSeed {
   id: string;
   label: string;
+  field: RuleField;
+  operator: RuleOperator;
+  value: string;
+  requirement: string;
+  fixHint: string;
+  fixAction: 'profile' | 'document' | 'none';
+  fixField?: ProfileFieldKey;
+}
+
+export interface EligibilityRule extends ProgramRuleSeed {
   status: EligibilityStatus;
   note: string;
+  profileValue: string;
 }
 
 export interface RequiredDocument {
   id: string;
   name: string;
   description: string;
-  simulatedFileName: string;
+  fileName: string;
   fileSize: string;
 }
 
-export interface ProgramItem {
+export interface ProgramSeed {
   id: string;
   title: string;
+  category: string;
   agency: string;
   benefit: string;
   deadline: string;
   tag: string;
+  description: string;
+  rules: ProgramRuleSeed[];
+  requiredDocuments: RequiredDocument[];
+}
+
+export interface ProgramItem extends Omit<ProgramSeed, 'rules'> {
+  rules: EligibilityRule[];
   metCount: number;
   totalRules: number;
-  description: string;
-  rules: EligibilityRule[];
-  requiredDocuments: RequiredDocument[];
+  unknownCount: number;
+  unmetCount: number;
+  matchPercent: number;
 }
 
 export interface UploadedDocument {
@@ -100,10 +149,14 @@ export interface ResidentProfile {
   residencyRemark: string;
   householdSize: number;
   monthlyIncome: string;
+  monthlyIncomeValue: number | null;
   employment: string;
   sector: string;
   languagePreference: string;
   validId: string;
+  isPwd: boolean;
+  isSoloParent: boolean;
+  isStudent: boolean;
   profileCompleteness: number;
   missingFieldHint: string;
 }

@@ -15,23 +15,17 @@ import { LogoCircle } from '../components/LogoCircle';
 import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
 import { usePrototype } from '../context/PrototypeContext';
 
+const BARANGAY = 'Brgy. Hawaiian';
+
 interface Props {
   onGoToLogin: () => void;
 }
 
-const BARANGAYS = [
-  'Brgy. Jaro Proper',
-  'Brgy. Molo',
-  'Brgy. Mandurriao',
-  'Brgy. La Paz',
-];
-
 export const SignUpScreen: React.FC<Props> = ({ onGoToLogin }) => {
   const { signUp } = usePrototype();
-  const [fullName, setFullName] = useState('');
-  const [mobile, setMobile] = useState('');
-  const [barangay, setBarangay] = useState('Brgy. Jaro Proper');
-  const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('Jose Berganio');
+  const [mobile, setMobile] = useState('+63 995 242 2321');
+  const [password, setPassword] = useState('qualifil123');
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState('');
 
@@ -49,7 +43,7 @@ export const SignUpScreen: React.FC<Props> = ({ onGoToLogin }) => {
       return;
     }
     setError('');
-    signUp({ fullName, barangay, mobile });
+    signUp({ fullName, barangay: BARANGAY, mobile });
   };
 
   return (
@@ -67,7 +61,8 @@ export const SignUpScreen: React.FC<Props> = ({ onGoToLogin }) => {
             <LogoCircle size="large" />
             <Text style={styles.title}>Create Your Account</Text>
             <Text style={styles.subtitle}>
-              Register as a resident and start checking assistance programs.
+              Register as a resident of Brgy. Hawaiian and start checking
+              CSWDO Silay assistance programs.
             </Text>
           </View>
 
@@ -83,7 +78,7 @@ export const SignUpScreen: React.FC<Props> = ({ onGoToLogin }) => {
                 style={styles.input}
                 value={fullName}
                 onChangeText={setFullName}
-                placeholder="Maria Clara Santos"
+                placeholder="Jose Berganio"
                 placeholderTextColor={COLORS.textMuted}
                 autoCapitalize="words"
                 returnKeyType="next"
@@ -101,7 +96,7 @@ export const SignUpScreen: React.FC<Props> = ({ onGoToLogin }) => {
                 style={styles.input}
                 value={mobile}
                 onChangeText={setMobile}
-                placeholder="+63 917 555 0142"
+                placeholder="+63 995 242 2321"
                 placeholderTextColor={COLORS.textMuted}
                 keyboardType="phone-pad"
                 returnKeyType="next"
@@ -109,27 +104,28 @@ export const SignUpScreen: React.FC<Props> = ({ onGoToLogin }) => {
             </View>
 
             <Text style={[styles.label, styles.labelSpaced]}>Barangay</Text>
-            <View style={styles.chipWrap}>
-              {BARANGAYS.map((item) => {
-                const active = barangay === item;
-                return (
-                  <TouchableOpacity
-                    key={item}
-                    style={[styles.chip, active && styles.chipActive]}
-                    onPress={() => setBarangay(item)}
-                    activeOpacity={0.8}
-                    accessibilityRole="radio"
-                    accessibilityState={{ selected: active }}
-                  >
-                    <Text
-                      style={[styles.chipText, active && styles.chipTextActive]}
-                    >
-                      {item}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+            <View style={styles.barangayCard}>
+              <View style={styles.barangayIcon}>
+                <Ionicons
+                  name="location"
+                  size={18}
+                  color={COLORS.primary}
+                />
+              </View>
+              <View style={styles.barangayText}>
+                <Text style={styles.barangayName}>{BARANGAY}</Text>
+                <Text style={styles.barangayMeta}>Silay City, Negros Occidental</Text>
+              </View>
+              <Ionicons
+                name="checkmark-circle"
+                size={22}
+                color={COLORS.primary}
+              />
             </View>
+            <Text style={styles.helperText}>
+              All resident accounts are registered under Brgy. Hawaiian. The
+              barangay will verify your residency after registration.
+            </Text>
 
             <Text style={[styles.label, styles.labelSpaced]}>Password</Text>
             <View style={styles.inputRow}>
@@ -222,7 +218,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     textAlign: 'center',
     marginTop: SPACING.sm,
-    maxWidth: 300,
+    maxWidth: 310,
   },
   card: {
     backgroundColor: COLORS.surface,
@@ -257,32 +253,42 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     paddingVertical: SPACING.md,
   },
-  chipWrap: {
+  barangayCard: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-  },
-  chip: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADII.pill,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
-  },
-  chipActive: {
+    alignItems: 'center',
+    gap: SPACING.md,
     backgroundColor: COLORS.primaryLight,
-    borderColor: COLORS.primary,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.primarySoft,
+    padding: SPACING.md,
+    minHeight: 60,
   },
-  chipText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.textSecondary,
+  barangayIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  chipTextActive: {
-    color: COLORS.primary,
+  barangayText: {
+    flex: 1,
+  },
+  barangayName: {
+    fontSize: 13.5,
     fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  barangayMeta: {
+    ...TYPOGRAPHY.caption,
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  helperText: {
+    ...TYPOGRAPHY.caption,
+    color: COLORS.textMuted,
+    marginTop: SPACING.sm,
   },
   consentRow: {
     flexDirection: 'row',

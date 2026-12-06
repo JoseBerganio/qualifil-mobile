@@ -10,6 +10,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../theme/tokens';
 import { ELIGIBILITY_META } from '../theme/status';
+import { GapAnalysisCard } from '../components/GapAnalysisCard';
 import { usePrototype } from '../context/PrototypeContext';
 
 export const ActionPlanScreen: React.FC = () => {
@@ -17,10 +18,14 @@ export const ActionPlanScreen: React.FC = () => {
   const {
     selectedProgram,
     stagedDocuments,
+    profile,
     goBackInFlow,
     uploadDocument,
+    addDocument,
     openPreview,
     proceedToSubmission,
+    openProfileEditor,
+    extraDocumentOptions,
   } = usePrototype();
 
   if (!selectedProgram) return null;
@@ -32,9 +37,22 @@ export const ActionPlanScreen: React.FC = () => {
     attachedTypes.has(doc.name),
   ).length;
   const canProceed = stagedDocuments.length > 0;
-  const matchPercent = Math.round(
-    (selectedProgram.metCount / selectedProgram.totalRules) * 100,
-  );
+
+  const handleFixDocument = (docType: string) => {
+    const required = selectedProgram.requiredDocuments.find(
+      (document) => document.name === docType,
+    );
+    if (required) {
+      uploadDocument(required);
+      return;
+    }
+    const option = extraDocumentOptions.find(
+      (candidate) => candidate.docType === docType || candidate.name === docType,
+    );
+    if (option) {
+      addDocument(option);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -90,30 +108,48 @@ export const ActionPlanScreen: React.FC = () => {
             </View>
           </View>
 
-          <View style={styles.matchCard}>
-            <View style={styles.matchHeader}>
-              <View>
-                <Text style={styles.matchEyebrow}>PRELIMINARY ASSESSMENT</Text>
-                <Text style={styles.matchTitle}>
-                  {selectedProgram.metCount} of {selectedProgram.totalRules}{' '}
-                  criteria met
+          <GapAnalysisCard
+            program={selectedProgram}
+            onFixProfile={(field) => openProfileEditor(field)}
+            onFixDocument={handleFixDocument}
+          />
+
+          {profile.profileCompleteness < 100 ? (
+            <TouchableOpacity
+              style={styles.profileBanner}
+              onPress={() => openProfileEditor()}
+              activeOpacity={0.85}
+              accessibilityLabel="Open profile management"
+            >
+              <View style={styles.profileBannerIcon}>
+                <Ionicons
+                  name="person-circle-outline"
+                  size={22}
+                  color={COLORS.primary}
+                />
+              </View>
+              <View style={styles.profileBannerText}>
+                <Text style={styles.profileBannerTitle}>
+                  Profile {profile.profileCompleteness}% complete
+                </Text>
+                <Text style={styles.profileBannerBody}>
+                  {profile.missingFieldHint}
                 </Text>
               </View>
-              <Text style={styles.matchPercent}>{matchPercent}%</Text>
-            </View>
-            <View style={styles.progressTrack}>
-              <View
-                style={[styles.progressFill, { width: `${matchPercent}%` }]}
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={COLORS.primary}
               />
-            </View>
-            <Text style={styles.matchNote}>
-              This is guidance only. Final approval and selection are made by
-              authorized LGU personnel.
-            </Text>
-          </View>
+            </TouchableOpacity>
+          ) : null}
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Eligibility Checklist</Text>
+            <Text style={styles.sectionTitle}>Rule-by-rule breakdown</Text>
+            <Text style={styles.sectionSubtitle}>
+              Every published CSWDO Silay requirement is checked against your
+              verified profile and attached documents.
+            </Text>
             {selectedProgram.rules.map((rule) => {
               const meta = ELIGIBILITY_META[rule.status];
               return (
@@ -151,6 +187,9 @@ export const ActionPlanScreen: React.FC = () => {
                       </View>
                     </View>
                     <Text style={styles.ruleNote}>{rule.note}</Text>
+                    <Text style={styles.ruleValue}>
+                      Your value: {rule.profileValue}
+                    </Text>
                   </View>
                 </View>
               );
@@ -239,8 +278,8 @@ export const ActionPlanScreen: React.FC = () => {
                 color={COLORS.goldDark}
               />
               <Text style={styles.uploadHintText}>
-                Prototype uploads are simulated. Tap a slot to attach a sample
-                file.
+                Tap a slot to attach a document. Attached files can be reviewed,
+                replaced, or removed before submission.
               </Text>
             </View>
           </View>
@@ -382,50 +421,37 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     marginTop: 2,
   },
-  matchCard: {
-    marginTop: SPACING.sectionGap,
+  profileBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    marginTop: SPACING.base,
     backgroundColor: COLORS.surface,
     borderRadius: RADII.card,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    padding: SPACING.cardPad,
+    borderColor: COLORS.primarySoft,
+    padding: SPACING.base,
   },
-  matchHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    gap: SPACING.md,
-    marginBottom: SPACING.md,
+  profileBannerIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    backgroundColor: COLORS.primaryLight,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  matchEyebrow: {
-    ...TYPOGRAPHY.eyebrow,
-    color: COLORS.primary,
-    marginBottom: 2,
+  profileBannerText: {
+    flex: 1,
   },
-  matchTitle: {
-    ...TYPOGRAPHY.cardTitle,
+  profileBannerTitle: {
+    fontSize: 13.5,
+    fontWeight: '700',
     color: COLORS.textPrimary,
   },
-  matchPercent: {
-    fontSize: 20,
-    fontWeight: '800',
-    color: COLORS.primary,
-  },
-  progressTrack: {
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: COLORS.primaryLight,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    borderRadius: 4,
-    backgroundColor: COLORS.primary,
-  },
-  matchNote: {
+  profileBannerBody: {
     ...TYPOGRAPHY.caption,
     color: COLORS.textSecondary,
-    marginTop: SPACING.md,
+    marginTop: 2,
   },
   section: {
     marginTop: SPACING.sectionGap,
@@ -443,6 +469,12 @@ const styles = StyleSheet.create({
   },
   sectionTitleInline: {
     marginBottom: 0,
+  },
+  sectionSubtitle: {
+    ...TYPOGRAPHY.caption,
+    color: COLORS.textSecondary,
+    marginTop: -SPACING.sm,
+    marginBottom: SPACING.md,
   },
   sectionCount: {
     ...TYPOGRAPHY.caption,
@@ -496,6 +528,11 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.caption,
     color: COLORS.textSecondary,
     marginTop: 4,
+  },
+  ruleValue: {
+    ...TYPOGRAPHY.caption,
+    color: COLORS.textMuted,
+    marginTop: 2,
   },
   docSlot: {
     flexDirection: 'row',

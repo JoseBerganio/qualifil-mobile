@@ -10,25 +10,33 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../theme/tokens';
+import { getGapSummary, getMatchMeta } from '../lib/eligibility';
 import { usePrototype } from '../context/PrototypeContext';
 
-type FilterKey = 'All' | 'Medical' | 'Education' | 'Livelihood' | 'Senior';
+type FilterKey = 'All' | 'Medical' | 'Education' | 'Senior' | 'PWD' | 'Family';
 
 const FILTERS: FilterKey[] = [
   'All',
   'Medical',
   'Education',
-  'Livelihood',
   'Senior',
+  'PWD',
+  'Family',
 ];
 
-const matchesFilter = (title: string, agency: string, filter: FilterKey) => {
+const matchesFilter = (
+  category: string,
+  title: string,
+  agency: string,
+  filter: FilterKey,
+) => {
   if (filter === 'All') return true;
-  const haystack = `${title} ${agency}`.toLowerCase();
-  if (filter === 'Medical') return /medical|hospital|health/.test(haystack);
-  if (filter === 'Education') return /educational|school|scholar/.test(haystack);
-  if (filter === 'Livelihood') return /livelihood|enterprise|capital/.test(haystack);
-  if (filter === 'Senior') return /senior|pension/.test(haystack);
+  const haystack = `${category} ${title} ${agency}`.toLowerCase();
+  if (filter === 'Medical') return /medical|hospital|health|aics/.test(haystack);
+  if (filter === 'Education') return /education|school|scholar|student/.test(haystack);
+  if (filter === 'Senior') return /senior|pension|osca/.test(haystack);
+  if (filter === 'PWD') return /pwd|disability/.test(haystack);
+  if (filter === 'Family') return /family|solo parent|welfare/.test(haystack);
   return true;
 };
 
@@ -42,7 +50,10 @@ export const ProgramsCatalogScreen: React.FC = () => {
     return programs.filter((program) => {
       const text = `${program.title} ${program.agency} ${program.description}`.toLowerCase();
       const matchesQuery = !normalized || text.includes(normalized);
-      return matchesQuery && matchesFilter(program.title, program.agency, filter);
+      return (
+        matchesQuery &&
+        matchesFilter(program.category, program.title, program.agency, filter)
+      );
     });
   }, [filter, programs, query]);
 
@@ -58,8 +69,8 @@ export const ProgramsCatalogScreen: React.FC = () => {
           <Text style={styles.eyebrow}>BROWSE ASSISTANCE</Text>
           <Text style={styles.title}>All Programs</Text>
           <Text style={styles.subtitle}>
-            Compare LGU programs and open one to see your preliminary
-            eligibility.
+            Compare CSWDO Silay programs and open one to see your rule-by-rule
+            gap analysis.
           </Text>
         </View>
 
@@ -135,6 +146,7 @@ export const ProgramsCatalogScreen: React.FC = () => {
         ) : (
           filteredPrograms.map((program) => {
             const urgent = program.tag === 'Closing Soon';
+            const match = getMatchMeta(program);
             return (
               <TouchableOpacity
                 key={program.id}
@@ -159,15 +171,23 @@ export const ProgramsCatalogScreen: React.FC = () => {
                       {program.tag}
                     </Text>
                   </View>
-                  <View style={styles.matchChip}>
-                    <Text style={styles.matchText}>
-                      {program.metCount}/{program.totalRules} Rules Met
+                  <View
+                    style={[
+                      styles.matchChip,
+                      { backgroundColor: match.backgroundColor },
+                    ]}
+                  >
+                    <Text style={[styles.matchText, { color: match.color }]}>
+                      {program.metCount}/{program.totalRules} met
                     </Text>
                   </View>
                 </View>
 
                 <Text style={styles.cardTitle}>{program.title}</Text>
                 <Text style={styles.cardAgency}>{program.agency}</Text>
+                <Text style={[styles.cardGap, { color: match.color }]}>
+                  {match.label} • {getGapSummary(program)}
+                </Text>
                 <Text style={styles.cardDescription} numberOfLines={2}>
                   {program.description}
                 </Text>
@@ -336,6 +356,11 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.caption,
     color: COLORS.textSecondary,
     marginTop: 2,
+  },
+  cardGap: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    marginTop: SPACING.xs,
   },
   cardDescription: {
     ...TYPOGRAPHY.caption,

@@ -11,29 +11,87 @@ import historySeed from '../data/applicationHistory.json';
 import adviceSeed from '../data/aiAdvice.json';
 import profileSeed from '../data/residentProfile.json';
 import {
+  evaluateProgram,
+  getProfileCompleteness,
+} from '../lib/eligibility';
+import {
   AdviceTip,
   ApplicationHistoryItem,
   ChatMessage,
   DocumentOption,
   FlowScreen,
+  Language,
+  ProfileFieldKey,
   ProgramItem,
+  ProgramSeed,
   RequiredDocument,
   ResidentProfile,
-  ResidencyStatus,
   TabName,
   UploadedDocument,
 } from '../types/prototype';
 
-const programs = programsSeed as unknown as ProgramItem[];
+const programSeeds = programsSeed as unknown as ProgramSeed[];
 const history = historySeed as unknown as ApplicationHistoryItem[];
 const advice = adviceSeed as unknown as AdviceTip[];
-const initialProfile = profileSeed as unknown as ResidentProfile;
+const profileSeedData = profileSeed as unknown as ResidentProfile;
 
-const INITIAL_CHAT_MESSAGE: ChatMessage = {
-  id: 'msg-welcome',
-  sender: 'assistant',
-  text: 'Maayong adlaw, Maria! Tell me what support you need in English, Tagalog, or Hiligaynon, and I will match you with LGU programs. These are preliminary suggestions only.',
-  timestamp: 'Just now',
+const LANGUAGE_LABEL: Record<Language, string> = {
+  eng: 'English',
+  tag: 'Tagalog',
+  hil: 'Hiligaynon',
+};
+
+const languageFromPreference = (preference: string): Language => {
+  const normalized = preference.toLowerCase();
+  if (normalized.includes('tagalog')) return 'tag';
+  if (normalized.includes('hiligaynon')) return 'hil';
+  return 'eng';
+};
+
+const formatIncome = (value: number | null): string =>
+  value === null ? 'Not yet provided' : `₱${value.toLocaleString('en-US')}`;
+
+const withProfileMeta = (profile: ResidentProfile): ResidentProfile => {
+  const completeness = getProfileCompleteness(profile);
+  return {
+    ...profile,
+    profileCompleteness: completeness.percent,
+    missingFieldHint: completeness.hint,
+  };
+};
+
+const initialProfile = withProfileMeta(profileSeedData);
+
+const buildWelcomeMessage = (
+  language: Language,
+  profile: ResidentProfile,
+): ChatMessage => {
+  const firstName = profile.fullName.split(' ')[0] || 'ka';
+  const texts: Record<Language, string> = {
+    eng: `Maayong adlaw, ${firstName}! I can help you find CSWDO Silay programs. Ask me in English, Tagalog, or Hiligaynon.`,
+    tag: `Maayong adlaw, ${firstName}! Matutulungan kita sa mga programa ng CSWDO Silay. Magtanong sa English, Tagalog, o Hiligaynon.`,
+    hil: `Maayong adlaw, ${firstName}! Matabangan ko ikaw sa mga programa sang CSWDO Silay. Pamangkot sa English, Tagalog, ukon Hiligaynon.`,
+  };
+  return {
+    id: 'msg-welcome',
+    sender: 'assistant',
+    text: texts[language],
+    timestamp: 'Just now',
+  };
+};
+
+const buildLanguageSwitchMessage = (language: Language): ChatMessage => {
+  const texts: Record<Language, string> = {
+    eng: 'Language set to English. How can I help with your application?',
+    tag: 'Naka-Tagalog na ako. Paano kita matutulungan sa iyong aplikasyon?',
+    hil: 'Hiligaynon na ang gamit ko. Paano ko ikaw matabangan sa aplikasyon mo?',
+  };
+  return {
+    id: `msg-language-${Date.now()}`,
+    sender: 'assistant',
+    text: texts[language],
+    timestamp: 'Now',
+  };
 };
 
 const EXTRA_DOCUMENT_OPTIONS: DocumentOption[] = [
@@ -42,7 +100,7 @@ const EXTRA_DOCUMENT_OPTIONS: DocumentOption[] = [
     name: 'Barangay Certificate of Indigency',
     docType: 'Barangay Certificate of Indigency',
     fileSize: '412 KB',
-    previewSummary: 'Certificate of indigency issued by Brgy. Jaro Proper.',
+    previewSummary: 'Certificate of indigency issued by Brgy. Hawaiian, Silay City.',
   },
   {
     id: 'opt-2',
@@ -60,10 +118,10 @@ const EXTRA_DOCUMENT_OPTIONS: DocumentOption[] = [
   },
   {
     id: 'opt-4',
-    name: 'Medical Abstract',
-    docType: 'Medical Certificate / Clinical Abstract',
+    name: 'Medical Abstract or Hospital Bill',
+    docType: 'Medical Abstract or Hospital Bill',
     fileSize: '741 KB',
-    previewSummary: 'Hospital clinical abstract supporting the assistance request.',
+    previewSummary: 'Hospital clinical abstract or bill supporting the assistance request.',
   },
   {
     id: 'opt-5',
@@ -72,12 +130,38 @@ const EXTRA_DOCUMENT_OPTIONS: DocumentOption[] = [
     fileSize: '318 KB',
     previewSummary: 'Barangay-signed statement of household income.',
   },
+  {
+    id: 'opt-6',
+    name: 'PWD ID',
+    docType: 'PWD ID',
+    fileSize: '421 KB',
+    previewSummary: 'PWD identification card issued by the LGU.',
+  },
+  {
+    id: 'opt-7',
+    name: 'Solo Parent ID or Certification',
+    docType: 'Solo Parent ID or Certification',
+    fileSize: '374 KB',
+    previewSummary: 'Solo Parent ID or barangay certification.',
+  },
+  {
+    id: 'opt-8',
+    name: 'Grades or Transcript',
+    docType: 'Grades or Transcript',
+    fileSize: '355 KB',
+    previewSummary: 'Latest grades or transcript of records from the school.',
+  },
 ];
 
 const buildId = (prefix: string) =>
   `${prefix}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
 
-const formatToday = () => 'Dec 2, 2026';
+const formatToday = () =>
+  new Date().toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
 interface SignUpInput {
   fullName: string;
@@ -98,10 +182,13 @@ interface PrototypeContextValue {
   currentAdvice: AdviceTip;
   adviceVisible: boolean;
   chatVisible: boolean;
+  chatLanguage: Language;
   chatMessages: ChatMessage[];
   previewDocument: UploadedDocument | null;
   addDocumentVisible: boolean;
   successVisible: boolean;
+  profileEditorVisible: boolean;
+  profileEditorFocus: ProfileFieldKey | null;
   lastReference: string;
   lastSubmittedProgramTitle: string;
   extraDocumentOptions: DocumentOption[];
@@ -122,11 +209,15 @@ interface PrototypeContextValue {
   openChat: (initialPrompt?: string) => void;
   closeChat: () => void;
   sendChatMessage: (text: string) => void;
+  setChatLanguage: (language: Language) => void;
   openPreview: (document: UploadedDocument) => void;
   closePreview: () => void;
   openAddDocument: () => void;
   closeAddDocument: () => void;
-  setResidencyStatus: (status: ResidencyStatus) => void;
+  openProfileEditor: (focus?: ProfileFieldKey) => void;
+  closeProfileEditor: () => void;
+  updateProfile: (updates: Partial<ResidentProfile>) => void;
+  requestResidencyReview: () => void;
 }
 
 const PrototypeContext = createContext<PrototypeContextValue | null>(null);
@@ -140,63 +231,109 @@ const pickRandomIndex = (length: number, exclude?: number) => {
   return next;
 };
 
-const findProgramByKeyword = (text: string): ProgramItem | null => {
+const findProgramByKeyword = (
+  text: string,
+  programs: ProgramItem[],
+): ProgramItem | null => {
   const query = text.toLowerCase();
 
   if (
-    /hospital|medical|medicine|bulong|ospital|doctor|health|sakit|checkup/.test(
+    /hospital|medical|medicine|bulong|ospital|doctor|health|sakit|checkup|aics|bulig|tulong/.test(
       query,
     )
   ) {
-    return programs.find((program) => program.id === 'prog-1') ?? null;
+    return programs.find((program) => program.id === 'prog-aics') ?? null;
   }
   if (
-    /school|college|scholar|study|tuition|eskwela|paaral|student|enrollment|cor/.test(
+    /school|college|scholar|study|tuition|eskwela|paaral|student|enrollment|cor|educational/.test(
       query,
     )
   ) {
-    return programs.find((program) => program.id === 'prog-2') ?? null;
+    return programs.find((program) => program.id === 'prog-educational') ?? null;
   }
   if (/senior|elderly|pension|osca|lolo|lola|retired/.test(query)) {
-    return programs.find((program) => program.id === 'prog-3') ?? null;
+    return programs.find((program) => program.id === 'prog-social-pension') ?? null;
   }
-  if (
-    /livelihood|negosyo|business|sari-sari|trabaho|income|starter|capital|vendor/.test(
-      query,
-    )
-  ) {
-    return programs.find((program) => program.id === 'prog-4') ?? null;
+  if (/pwd|disability|disabled|assistive|wheelchair|therapy/.test(query)) {
+    return programs.find((program) => program.id === 'prog-pwd') ?? null;
+  }
+  if (/solo parent|single parent|anak|family|welfare/.test(query)) {
+    return programs.find((program) => program.id === 'prog-solo-parent') ?? null;
   }
 
   return null;
 };
 
-const buildReply = (text: string): ChatMessage => {
-  const match = findProgramByKeyword(text);
+const buildReply = (
+  text: string,
+  language: Language,
+  profile: ResidentProfile,
+  programs: ProgramItem[],
+): ChatMessage => {
+  const match = findProgramByKeyword(text, programs);
   const id = buildId('msg');
 
   if (match) {
-    const intro =
-      match.id === 'prog-3'
-        ? 'I found the senior pension program, but one rule is currently unmet on your profile. You can still review the full action plan.'
-        : `I found a preliminary match: ${match.title}. You meet ${match.metCount} of ${match.totalRules} listed criteria.`;
+    const gapLine: Record<Language, string> = {
+      eng:
+        match.unmetCount > 0
+          ? `${match.unmetCount} rule${
+              match.unmetCount === 1 ? '' : 's'
+            } are not met yet. Open the action plan to see the gap analysis.`
+          : match.unknownCount > 0
+            ? `${match.unknownCount} detail${
+                match.unknownCount === 1 ? '' : 's'
+              } still need to be confirmed. Open the action plan to fix them.`
+            : 'You meet all listed criteria. Review the requirements before submitting.',
+      tag:
+        match.unmetCount > 0
+          ? `May ${match.unmetCount} kriteriyang hindi pa natutugunan. Buksan ang action plan para makita ang gap analysis.`
+          : match.unknownCount > 0
+            ? `May ${match.unknownCount} detalye pang kailangang kumpirmahin. Buksan ang action plan para ayusin.`
+            : 'Natutugunan mo ang lahat ng kriteriya. Suriin ang mga requirement bago mag-submit.',
+      hil:
+        match.unmetCount > 0
+          ? `May ${match.unmetCount} ka kriteriya nga wala pa natuman. Buksan ang action plan para makita ang gap analysis.`
+          : match.unknownCount > 0
+            ? `May ${match.unknownCount} detalye pa nga kinahanglan kumpirmahon. Buksan ang action plan para ayuson.`
+            : 'Natuman mo ang tanan nga kriteriya. Reviewha ang mga requirement antes mag-submit.',
+    };
+
+    const intro: Record<Language, string> = {
+      eng: `I found a possible match: ${match.title}. You meet ${match.metCount} of ${match.totalRules} criteria.`,
+      tag: `May nakita akong posibleng tugma: ${match.title}. Natutugunan mo ang ${match.metCount} sa ${match.totalRules} na kriteriya.`,
+      hil: `May nakita ako nga posible nga programa: ${match.title}. Natuman mo ang ${match.metCount} sa ${match.totalRules} nga kriteriya.`,
+    };
+
+    const closing: Record<Language, string> = {
+      eng: 'Final approval is made by authorized CSWDO Silay personnel.',
+      tag: 'Ang final approval ay mula sa awtorisadong personnel ng CSWDO Silay.',
+      hil: 'Ang final approval halin sa awtorisado nga personnel sang CSWDO Silay.',
+    };
+
     return {
       id,
       sender: 'assistant',
-      text: `${intro} This is guidance only and is not a guarantee of approval. Tap the card to review the criteria and required documents.`,
+      text: `${intro[language]} ${gapLine[language]} ${closing[language]}`,
       timestamp: 'Now',
       suggestedProgramIds: [match.id],
     };
   }
 
   const topMatches = [...programs]
-    .sort((a, b) => b.metCount / b.totalRules - a.metCount / a.totalRules)
+    .sort((a, b) => b.matchPercent - a.matchPercent)
     .slice(0, 2);
+
+  const fallback: Record<Language, string> = {
+    eng: `I found programs based on your verified residency in ${profile.barangay}. These are guidance results, not guaranteed approvals. Tap a program to see the full gap analysis.`,
+    tag: `May mga programa akong nakita base sa verified residency mo sa ${profile.barangay}. Gabay lamang ito at hindi garantiya ng approval. I-tap ang programa para makita ang gap analysis.`,
+    hil: `May mga programa ako nga nakita base sa verified residency mo sa ${profile.barangay}. Giya lang ini kag indi garantiya sang approval. I-tap ang programa para makita ang gap analysis.`,
+  };
 
   return {
     id,
     sender: 'assistant',
-    text: 'I found a few programs based on your verified residency in Brgy. Jaro Proper. These are preliminary matches, not guaranteed approvals. Tap a program to see the full action plan.',
+    text: fallback[language],
     timestamp: 'Now',
     suggestedProgramIds: topMatches.map((program) => program.id),
   };
@@ -222,20 +359,38 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
   );
   const [adviceVisible, setAdviceVisibleState] = useState(true);
   const [chatVisible, setChatVisible] = useState(false);
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
-    INITIAL_CHAT_MESSAGE,
+  const [chatLanguage, setChatLanguageState] = useState<Language>(() =>
+    languageFromPreference(initialProfile.languagePreference),
+  );
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>(() => [
+    buildWelcomeMessage(chatLanguage, initialProfile),
   ]);
   const [previewDocument, setPreviewDocument] =
     useState<UploadedDocument | null>(null);
   const [addDocumentVisible, setAddDocumentVisible] = useState(false);
   const [successVisible, setSuccessVisible] = useState(false);
+  const [profileEditorVisible, setProfileEditorVisible] = useState(false);
+  const [profileEditorFocus, setProfileEditorFocus] =
+    useState<ProfileFieldKey | null>(null);
   const [lastReference, setLastReference] = useState('');
   const [lastSubmittedProgramTitle, setLastSubmittedProgramTitle] =
     useState('');
 
+  const programs = useMemo(
+    () =>
+      programSeeds.map((program) =>
+        evaluateProgram(
+          program,
+          profile,
+          documentsByProgram[program.id] ?? [],
+        ),
+      ),
+    [documentsByProgram, profile],
+  );
+
   const selectedProgram = useMemo(
     () => programs.find((program) => program.id === selectedProgramId) ?? null,
-    [selectedProgramId],
+    [programs, selectedProgramId],
   );
 
   const stagedDocuments = useMemo(
@@ -250,23 +405,28 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
     setActiveTab('Home');
     setActiveFlow(null);
     setSelectedProgramId(null);
-  }, []);
+    setChatMessages([buildWelcomeMessage(chatLanguage, profile)]);
+  }, [chatLanguage, profile]);
 
-  const signUp = useCallback((input: SignUpInput) => {
-    setProfile((current) => ({
-      ...current,
-      fullName: input.fullName.trim() || current.fullName,
-      barangay: input.barangay,
-      mobile: input.mobile.trim() || current.mobile,
-      residencyStatus: 'VERIFIED',
-      residencyRemark:
-        'Prototype: new registrations are pre-verified so the full application flow can be explored.',
-    }));
-    setIsAuthenticated(true);
-    setActiveTab('Home');
-    setActiveFlow(null);
-    setSelectedProgramId(null);
-  }, []);
+  const signUp = useCallback(
+    (input: SignUpInput) => {
+      const nextProfile = withProfileMeta({
+        ...profile,
+        fullName: input.fullName.trim() || profile.fullName,
+        barangay: input.barangay,
+        mobile: input.mobile.trim() || profile.mobile,
+        residencyStatus: 'VERIFIED',
+        residencyRemark: `Resident record linked to ${input.barangay}, Silay City.`,
+      });
+      setProfile(nextProfile);
+      setChatMessages([buildWelcomeMessage(chatLanguage, nextProfile)]);
+      setIsAuthenticated(true);
+      setActiveTab('Home');
+      setActiveFlow(null);
+      setSelectedProgramId(null);
+    },
+    [chatLanguage, profile],
+  );
 
   const logout = useCallback(() => {
     setIsAuthenticated(false);
@@ -274,11 +434,13 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
     setActiveFlow(null);
     setSelectedProgramId(null);
     setChatVisible(false);
-    setChatMessages([INITIAL_CHAT_MESSAGE]);
+    setChatMessages([buildWelcomeMessage(chatLanguage, profile)]);
     setSuccessVisible(false);
     setPreviewDocument(null);
     setAddDocumentVisible(false);
-  }, []);
+    setProfileEditorVisible(false);
+    setProfileEditorFocus(null);
+  }, [chatLanguage, profile]);
 
   const setTab = useCallback((tab: TabName) => {
     setActiveTab(tab);
@@ -321,7 +483,7 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
         }
         const uploaded: UploadedDocument = {
           id: buildId('doc'),
-          name: required.simulatedFileName,
+          name: required.fileName,
           docType: required.name,
           fileSize: required.fileSize,
           uploadedAt: 'Uploaded just now',
@@ -386,14 +548,14 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
       stage: 'SUBMITTED',
       statusLabel: 'Submitted • Pending Barangay Review',
       documentCount: stagedDocuments.length,
-      note: 'Your application is now visible to Brgy. Jaro Proper and the LGU. Barangay review is pending.',
+      note: `Your application is now visible to ${profile.barangay} and CSWDO Silay. Barangay review is pending.`,
     };
 
     setHistoryItems((current) => [newItem, ...current]);
     setLastReference(referenceNo);
     setLastSubmittedProgramTitle(selectedProgram.title);
     setSuccessVisible(true);
-  }, [selectedProgram, stagedDocuments.length]);
+  }, [profile.barangay, selectedProgram, stagedDocuments.length]);
 
   const finishSubmission = useCallback(
     (destination: TabName) => {
@@ -415,19 +577,42 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
     setAdviceVisibleState(visible);
   }, []);
 
-  const sendChatMessage = useCallback((text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed) return;
+  const sendChatMessage = useCallback(
+    (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed) return;
 
-    const userMessage: ChatMessage = {
-      id: buildId('msg'),
-      sender: 'resident',
-      text: trimmed,
-      timestamp: 'Now',
-    };
-    const reply = buildReply(trimmed);
-    setChatMessages((current) => [...current, userMessage, reply]);
-  }, []);
+      const userMessage: ChatMessage = {
+        id: buildId('msg'),
+        sender: 'resident',
+        text: trimmed,
+        timestamp: 'Now',
+      };
+      const reply = buildReply(trimmed, chatLanguage, profile, programs);
+      setChatMessages((current) => [...current, userMessage, reply]);
+    },
+    [chatLanguage, profile, programs],
+  );
+
+  const setChatLanguage = useCallback(
+    (language: Language) => {
+      setChatLanguageState(language);
+      setProfile((current) => ({
+        ...current,
+        languagePreference: LANGUAGE_LABEL[language],
+      }));
+      setChatMessages((current) => {
+        const hasUserMessages = current.some(
+          (message) => message.sender === 'resident',
+        );
+        if (!hasUserMessages) {
+          return [buildWelcomeMessage(language, profile)];
+        }
+        return [...current, buildLanguageSwitchMessage(language)];
+      });
+    },
+    [profile],
+  );
 
   const openChat = useCallback(
     (initialPrompt?: string) => {
@@ -450,15 +635,60 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
   const openAddDocument = useCallback(() => setAddDocumentVisible(true), []);
   const closeAddDocument = useCallback(() => setAddDocumentVisible(false), []);
 
-  const setResidencyStatus = useCallback((status: ResidencyStatus) => {
-    setProfile((current) => ({
-      ...current,
-      residencyStatus: status,
-      residencyRemark:
-        status === 'VERIFIED'
-          ? 'Verified by Brgy. Jaro Proper on Nov 12, 2026'
-          : 'Prototype preview: this is how the residency status appears on your profile.',
-    }));
+  const openProfileEditor = useCallback((focus?: ProfileFieldKey) => {
+    setProfileEditorFocus(focus ?? null);
+    setProfileEditorVisible(true);
+  }, []);
+
+  const closeProfileEditor = useCallback(() => {
+    setProfileEditorVisible(false);
+    setProfileEditorFocus(null);
+  }, []);
+
+  const updateProfile = useCallback(
+    (updates: Partial<ResidentProfile>) => {
+      const merged: ResidentProfile = {
+        ...profile,
+        ...updates,
+      };
+
+      if (updates.monthlyIncomeValue !== undefined) {
+        merged.monthlyIncome = formatIncome(updates.monthlyIncomeValue);
+      }
+
+      const nextProfile = withProfileMeta(merged);
+      setProfile(nextProfile);
+
+      if (
+        updates.languagePreference &&
+        updates.languagePreference !== profile.languagePreference
+      ) {
+        const nextLanguage = languageFromPreference(updates.languagePreference);
+        setChatLanguageState(nextLanguage);
+        setChatMessages([buildWelcomeMessage(nextLanguage, nextProfile)]);
+      } else {
+        setChatMessages((current) => {
+          const hasUserMessages = current.some(
+            (message) => message.sender === 'resident',
+          );
+          return hasUserMessages
+            ? current
+            : [buildWelcomeMessage(chatLanguage, nextProfile)];
+        });
+      }
+    },
+    [chatLanguage, profile],
+  );
+
+  const requestResidencyReview = useCallback(() => {
+    setProfile((current) =>
+      withProfileMeta({
+        ...current,
+        residencyStatus: 'PENDING_REVIEW',
+        residencyRemark:
+          'Re-verification requested. Brgy. Hawaiian will review your updated details.',
+      }),
+    );
   }, []);
 
   const value = useMemo<PrototypeContextValue>(
@@ -475,10 +705,13 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
       currentAdvice,
       adviceVisible,
       chatVisible,
+      chatLanguage,
       chatMessages,
       previewDocument,
       addDocumentVisible,
       successVisible,
+      profileEditorVisible,
+      profileEditorFocus,
       lastReference,
       lastSubmittedProgramTitle,
       extraDocumentOptions: EXTRA_DOCUMENT_OPTIONS,
@@ -499,27 +732,35 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
       openChat,
       closeChat,
       sendChatMessage,
+      setChatLanguage,
       openPreview,
       closePreview,
       openAddDocument,
       closeAddDocument,
-      setResidencyStatus,
+      openProfileEditor,
+      closeProfileEditor,
+      updateProfile,
+      requestResidencyReview,
     }),
     [
       isAuthenticated,
       profile,
       activeTab,
       activeFlow,
+      programs,
       selectedProgram,
       stagedDocuments,
       historyItems,
       currentAdvice,
       adviceVisible,
       chatVisible,
+      chatLanguage,
       chatMessages,
       previewDocument,
       addDocumentVisible,
       successVisible,
+      profileEditorVisible,
+      profileEditorFocus,
       lastReference,
       lastSubmittedProgramTitle,
       login,
@@ -539,11 +780,15 @@ export const PrototypeProvider: React.FC<{ children: ReactNode }> = ({
       openChat,
       closeChat,
       sendChatMessage,
+      setChatLanguage,
       openPreview,
       closePreview,
       openAddDocument,
       closeAddDocument,
-      setResidencyStatus,
+      openProfileEditor,
+      closeProfileEditor,
+      updateProfile,
+      requestResidencyReview,
     ],
   );
 

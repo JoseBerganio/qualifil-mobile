@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../theme/tokens';
+import { getGapSummary, getMatchMeta } from '../lib/eligibility';
 import { ProgramItem } from '../types/prototype';
 
 interface Props {
@@ -44,7 +45,7 @@ export const ProgramHeroContainer: React.FC<Props> = ({
       </View>
 
       <Text style={styles.subtitle}>
-        Tap a program to check preliminary eligibility and requirements
+        Tap a program to see its rule-by-rule gap analysis and requirements
       </Text>
 
       <ScrollView
@@ -56,6 +57,7 @@ export const ProgramHeroContainer: React.FC<Props> = ({
       >
         {programs.map((program) => {
           const urgent = program.tag === 'Closing Soon';
+          const match = getMatchMeta(program);
           return (
             <TouchableOpacity
               key={program.id}
@@ -80,9 +82,14 @@ export const ProgramHeroContainer: React.FC<Props> = ({
                     {program.tag}
                   </Text>
                 </View>
-                <View style={styles.matchChip}>
-                  <Text style={styles.matchText}>
-                    {program.metCount}/{program.totalRules} Rules Met
+                <View
+                  style={[
+                    styles.matchChip,
+                    { backgroundColor: match.backgroundColor },
+                  ]}
+                >
+                  <Text style={[styles.matchText, { color: match.color }]}>
+                    {program.metCount}/{program.totalRules} met
                   </Text>
                 </View>
               </View>
@@ -91,6 +98,9 @@ export const ProgramHeroContainer: React.FC<Props> = ({
                 {program.title}
               </Text>
               <Text style={styles.cardAgency}>{program.agency}</Text>
+              <Text style={[styles.cardGap, { color: match.color }]}>
+                {getGapSummary(program)}
+              </Text>
 
               <View style={styles.divider} />
 
@@ -232,6 +242,11 @@ const styles = StyleSheet.create({
     ...TYPOGRAPHY.caption,
     color: COLORS.textSecondary,
     marginTop: 2,
+  },
+  cardGap: {
+    fontSize: 11,
+    fontWeight: '700',
+    marginTop: 4,
   },
   divider: {
     height: 1,
