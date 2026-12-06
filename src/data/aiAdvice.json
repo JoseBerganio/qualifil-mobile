@@ -1,52 +1,62 @@
 [
   {
     "id": "tip-1",
-    "text": "Tip: You meet 3 of 4 criteria for AICS Medical Aid. Add your household income to see the full result.",
-    "language": "en"
+    "text": "Tip: Add your monthly household income in Profile to turn UNKNOWN rules into MET or UNMET results.",
+    "language": "eng"
   },
   {
     "id": "tip-2",
-    "text": "Pwede kang mag-chat sa Hiligaynon, Tagalog, o English. Ask about hospital, school, or livelihood help.",
-    "language": "tl"
+    "text": "Pwede kang mag-chat sa English, Tagalog, o Hiligaynon. Ask about hospital, school, PWD, solo parent, or senior help.",
+    "language": "tag"
   },
   {
     "id": "tip-3",
-    "text": "Keep document edges visible and avoid glare so OCR checks pass faster.",
-    "language": "en"
+    "text": "Keep document edges visible and avoid glare so the barangay can review your uploads faster.",
+    "language": "eng"
   },
   {
     "id": "tip-4",
-    "text": "Deadline reminder: Dec 18, 2026 for the Tertiary Educational Subsidy. Submit early.",
-    "language": "en"
+    "text": "Deadline reminder: Dec 20, 2026 for AICS Medical Assistance and Dec 31, 2026 for Educational Assistance.",
+    "language": "eng"
   },
   {
     "id": "tip-5",
-    "text": "Ang barangay certificate ay dapat may petsa sa loob ng anim na buwan.",
-    "language": "tl"
+    "text": "Ang barangay certificate ay dapat may petsa sa loob ng anim na buwan bago mag-apply.",
+    "language": "tag"
   },
   {
     "id": "tip-6",
-    "text": "Maayong adlaw! If you need help with hospital bills, tap the AI guide and type 'bulig sa ospital'.",
+    "text": "Maayong adlaw! If you need help with hospital bills, tap the guide and type 'bulig sa ospital'.",
     "language": "hil"
   },
   {
     "id": "tip-7",
-    "text": "Unknown rules are not disqualifications. They simply mean the system needs one more detail.",
-    "language": "en"
+    "text": "Unknown rules are not disqualifications. They simply mean the system needs one more detail from you.",
+    "language": "eng"
   },
   {
     "id": "tip-8",
     "text": "You can review, add, or remove documents before submitting your application.",
-    "language": "en"
+    "language": "eng"
   },
   {
     "id": "tip-9",
-    "text": "Ang inyong residency ay verified na sa Brgy. Jaro Proper. Keep your profile details updated.",
-    "language": "hil"
+    "text": "Ang inyong residency ay verified na sa Brgy. Hawaiian, Silay City. Keep your profile details updated.",
+    "language": "tag"
   },
   {
     "id": "tip-10",
-    "text": "Final approval and selection are always made by authorized LGU personnel.",
-    "language": "en"
+    "text": "Final approval and beneficiary selection are always made by authorized CSWDO Silay personnel.",
+    "language": "eng"
+  },
+  {
+    "id": "tip-11",
+    "text": "Sa Brgy. Hawaiian, ang mga aplikasyon ay dumadaan sa barangay review bago mapunta sa CSWDO Silay.",
+    "language": "tag"
+  },
+  {
+    "id": "tip-12",
+    "text": "Ang programa nga AICS para sa bulig sa ospital. Pwede mo ini makita sa Programs tab.",
+    "language": "hil"
   }
 ]

@@ -55,7 +55,7 @@ export const DocumentPreviewModal: React.FC = () => {
             <View style={styles.previewLineShort} />
             <View style={styles.scanTag}>
               <Ionicons name="scan-outline" size={12} color={COLORS.goldDark} />
-              <Text style={styles.scanTagText}>Simulated scan preview</Text>
+              <Text style={styles.scanTagText}>Document preview</Text>
             </View>
           </View>
 

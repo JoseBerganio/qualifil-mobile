@@ -15,21 +15,50 @@ import { LogoCircle } from '../components/LogoCircle';
 import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../theme/tokens';
 import { usePrototype } from '../context/PrototypeContext';
 
+const RESIDENT_ACCOUNT = {
+  name: 'Jose Berganio',
+  email: 'jose.berganio@example.ph',
+  mobile: '+63 995 242 2321',
+  password: 'qualifil123',
+};
+
 interface Props {
   onGoToSignUp: () => void;
 }
 
 export const LoginScreen: React.FC<Props> = ({ onGoToSignUp }) => {
   const { login } = usePrototype();
-  const [identifier, setIdentifier] = useState('');
-  const [password, setPassword] = useState('');
+  const [identifier, setIdentifier] = useState(RESIDENT_ACCOUNT.email);
+  const [password, setPassword] = useState(RESIDENT_ACCOUNT.password);
   const [error, setError] = useState('');
 
+  const fillResidentAccount = () => {
+    setIdentifier(RESIDENT_ACCOUNT.email);
+    setPassword(RESIDENT_ACCOUNT.password);
+    setError('');
+  };
+
   const handleLogin = () => {
-    if (!identifier.trim() || !password.trim()) {
-      setError('Enter your mobile number or email and your password.');
+    const normalized = identifier.trim().toLowerCase();
+    const allowedIdentifiers = [
+      RESIDENT_ACCOUNT.email.toLowerCase(),
+      RESIDENT_ACCOUNT.mobile.toLowerCase(),
+      '09952422321',
+    ];
+
+    if (!normalized || !password.trim()) {
+      setError('Enter the resident email or mobile number and password.');
       return;
     }
+    if (!allowedIdentifiers.includes(normalized)) {
+      setError('Sign in with the Jose Berganio resident account shown below.');
+      return;
+    }
+    if (password !== RESIDENT_ACCOUNT.password) {
+      setError('Check the password for the Jose Berganio resident account.');
+      return;
+    }
+
     setError('');
     login();
   };
@@ -53,6 +82,37 @@ export const LoginScreen: React.FC<Props> = ({ onGoToSignUp }) => {
             </Text>
           </View>
 
+          <View style={styles.accountCard}>
+            <View style={styles.accountIcon}>
+              <Ionicons name="person" size={20} color={COLORS.primary} />
+            </View>
+            <View style={styles.accountText}>
+              <Text style={styles.accountName}>{RESIDENT_ACCOUNT.name}</Text>
+              <Text style={styles.accountMeta}>
+                Brgy. Hawaiian • CSWDO Silay
+              </Text>
+            </View>
+            <View style={styles.verifiedPill}>
+              <View style={styles.verifiedDot} />
+              <Text style={styles.verifiedText}>Verified</Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            style={styles.accountFill}
+            onPress={fillResidentAccount}
+            activeOpacity={0.7}
+          >
+            <Ionicons
+              name="refresh-outline"
+              size={14}
+              color={COLORS.primary}
+            />
+            <Text style={styles.accountFillText}>
+              Use Jose Berganio account
+            </Text>
+          </TouchableOpacity>
+
           <View style={styles.card}>
             <Text style={styles.label}>Mobile number or email</Text>
             <View style={styles.inputRow}>
@@ -65,7 +125,7 @@ export const LoginScreen: React.FC<Props> = ({ onGoToSignUp }) => {
                 style={styles.input}
                 value={identifier}
                 onChangeText={setIdentifier}
-                placeholder="maria.santos@example.com"
+                placeholder="jose.berganio@example.ph"
                 placeholderTextColor={COLORS.textMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -109,19 +169,21 @@ export const LoginScreen: React.FC<Props> = ({ onGoToSignUp }) => {
               activeOpacity={0.7}
             >
               <Text style={styles.secondaryText}>
-                New here? <Text style={styles.secondaryStrong}>Create an account</Text>
+                New here?{' '}
+                <Text style={styles.secondaryStrong}>Create an account</Text>
               </Text>
             </TouchableOpacity>
           </View>
 
-          <View style={styles.demoNote}>
+          <View style={styles.privacyNote}>
             <Ionicons
-              name="information-circle-outline"
+              name="shield-checkmark-outline"
               size={15}
-              color={COLORS.goldDark}
+              color={COLORS.primary}
             />
-            <Text style={styles.demoText}>
-              Prototype mode: any non-empty credentials will sign you in.
+            <Text style={styles.privacyText}>
+              Your details are protected under the Data Privacy Act and linked
+              to Brgy. Hawaiian residency records.
             </Text>
           </View>
         </ScrollView>
@@ -146,7 +208,7 @@ const styles = StyleSheet.create({
   },
   brandBlock: {
     alignItems: 'center',
-    marginBottom: SPACING.xl,
+    marginBottom: SPACING.sectionGap,
   },
   title: {
     ...TYPOGRAPHY.heroTitle,
@@ -159,6 +221,67 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: SPACING.sm,
     maxWidth: 300,
+  },
+  accountCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    backgroundColor: COLORS.primary,
+    borderRadius: RADII.hero,
+    padding: SPACING.base,
+  },
+  accountIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accountText: {
+    flex: 1,
+  },
+  accountName: {
+    ...TYPOGRAPHY.cardTitle,
+    color: COLORS.white,
+  },
+  accountMeta: {
+    ...TYPOGRAPHY.caption,
+    color: COLORS.primarySoft,
+    marginTop: 2,
+  },
+  verifiedPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: COLORS.white,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: RADII.pill,
+  },
+  verifiedDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: COLORS.success,
+  },
+  verifiedText: {
+    fontSize: 10,
+    fontWeight: '800',
+    color: COLORS.success,
+  },
+  accountFill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    minHeight: 44,
+    marginBottom: SPACING.sm,
+  },
+  accountFillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.primary,
   },
   card: {
     backgroundColor: COLORS.surface,
@@ -225,18 +348,18 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontWeight: '700',
   },
-  demoNote: {
+  privacyNote: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 6,
-    backgroundColor: COLORS.goldLight,
+    backgroundColor: COLORS.primaryLight,
     borderRadius: RADII.md,
     padding: SPACING.md,
     marginTop: SPACING.sectionGap,
   },
-  demoText: {
+  privacyText: {
     ...TYPOGRAPHY.caption,
-    color: COLORS.goldDark,
+    color: COLORS.textPrimary,
     flex: 1,
   },
 });

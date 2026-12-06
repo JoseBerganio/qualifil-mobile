@@ -1,6 +1,8 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { COLORS, RADII } from '../theme/tokens';
+
+const LOGO = require('../../assets/754147c9-765f-42fe-8254-a86b81b0b1d8_removalai_preview.png');
 
 interface Props {
   size?: 'large' | 'compact';
@@ -18,19 +20,18 @@ export const LogoCircle: React.FC<Props> = ({ size = 'compact' }) => {
       accessibilityRole="image"
       accessibilityLabel="Qualifil logo"
     >
-      <Text style={isLarge ? styles.labelLarge : styles.labelCompact}>
-        logo
-      </Text>
+      <Image source={LOGO} style={styles.image} resizeMode="cover" />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   circle: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.surface,
     borderColor: COLORS.gold,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   circleLarge: {
     width: 68,
@@ -44,16 +45,8 @@ const styles = StyleSheet.create({
     borderRadius: RADII.pill,
     borderWidth: 1.5,
   },
-  labelLarge: {
-    color: COLORS.white,
-    fontSize: 15,
-    fontWeight: '800',
-    letterSpacing: 0.2,
-  },
-  labelCompact: {
-    color: COLORS.white,
-    fontSize: 10.5,
-    fontWeight: '800',
-    letterSpacing: 0.1,
+  image: {
+    width: '100%',
+    height: '100%',
   },
 });

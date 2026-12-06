@@ -1,221 +1,373 @@
 [
   {
-    "id": "prog-1",
-    "title": "AICS Medical & Hospitalization Aid",
-    "agency": "CSWDO • Silay City",
-    "benefit": "Up to ₱10,000 Cash Aid",
-    "deadline": "Open Rolling",
-    "tag": "High Match",
-    "metCount": 3,
-    "totalRules": 4,
-    "description": "Financial assistance for indigent and low-income residents covering hospital bills, medicines, and laboratory procedures.",
+    "id": "prog-aics",
+    "title": "AICS – Assistance to Individuals in Crisis Situation",
+    "category": "Medical Assistance",
+    "agency": "CSWDO Silay",
+    "benefit": "Up to ₱8,000 Cash Aid",
+    "deadline": "Dec 20, 2026",
+    "tag": "Closing Soon",
+    "description": "One-time financial assistance for indigent residents facing hospitalization, medical emergencies, or other crisis situations, processed through CSWDO Silay.",
     "rules": [
       {
-        "id": "r1",
-        "label": "Verified Resident of Silay City",
-        "status": "MET",
-        "note": "Verified via Brgy. Hawaiian"
+        "id": "aics-r1",
+        "label": "Verified resident of Brgy. Hawaiian, Silay City",
+        "field": "residencyStatus",
+        "operator": "==",
+        "value": "VERIFIED",
+        "requirement": "Residency must be verified by Brgy. Hawaiian",
+        "fixHint": "Update your address or request residency re-verification in Profile.",
+        "fixAction": "profile",
+        "fixField": "addressLine"
       },
       {
-        "id": "r2",
-        "label": "Valid Government ID Uploaded",
-        "status": "MET",
-        "note": "PhilSys ID auto-consistent"
+        "id": "aics-r2",
+        "label": "Monthly household income at most ₱15,000",
+        "field": "monthlyIncome",
+        "operator": "<=",
+        "value": "15000",
+        "requirement": "Monthly income at most ₱15,000",
+        "fixHint": "Add or update your monthly household income in Profile.",
+        "fixAction": "profile",
+        "fixField": "monthlyIncome"
       },
       {
-        "id": "r3",
-        "label": "Medical Abstract / Prescription",
-        "status": "MET",
-        "note": "Document uploaded"
-      },
-      {
-        "id": "r4",
-        "label": "Monthly Household Income ≤ ₱15,000",
-        "status": "UNKNOWN",
-        "note": "Complete the income field in your profile"
+        "id": "aics-r3",
+        "label": "Medical abstract or hospital bill attached",
+        "field": "document",
+        "operator": "EXISTS",
+        "value": "Medical Abstract or Hospital Bill",
+        "requirement": "Medical abstract / hospital bill",
+        "fixHint": "Upload the medical abstract or hospital bill for this application.",
+        "fixAction": "document"
       }
     ],
     "requiredDocuments": [
       {
-        "id": "req-1-1",
+        "id": "aics-doc-1",
         "name": "Barangay Certificate of Indigency",
-        "description": "Issued within the last six months",
-        "simulatedFileName": "barangay-indigency.jpg",
+        "description": "Issued by Brgy. Hawaiian within the last six months",
+        "fileName": "barangay-indigency.jpg",
         "fileSize": "412 KB"
       },
       {
-        "id": "req-1-2",
-        "name": "Valid Government ID",
-        "description": "PhilSys, driver's license, or passport",
-        "simulatedFileName": "philsys-id.jpg",
-        "fileSize": "688 KB"
+        "id": "aics-doc-2",
+        "name": "Medical Abstract or Hospital Bill",
+        "description": "Hospital abstract, bill, or physician's prescription",
+        "fileName": "medical-abstract.jpg",
+        "fileSize": "741 KB"
       },
       {
-        "id": "req-1-3",
-        "name": "Medical Certificate / Clinical Abstract",
-        "description": "Hospital abstract or physician's prescription",
-        "simulatedFileName": "medical-abstract.jpg",
-        "fileSize": "741 KB"
+        "id": "aics-doc-3",
+        "name": "Valid Government ID",
+        "description": "PhilSys, driver's license, or passport",
+        "fileName": "philsys-id.jpg",
+        "fileSize": "688 KB"
       }
     ]
   },
   {
-    "id": "prog-2",
-    "title": "Talisay Tertiary Educational Subsidy",
-    "agency": "City Scholarship Office",
-    "benefit": "₱5,000 / Semester",
-    "deadline": "Dec 18, 2026",
-    "tag": "Closing Soon",
-    "metCount": 4,
-    "totalRules": 4,
-    "description": "Semestral allowance for qualified college and vocational students residing in participating barangays.",
+    "id": "prog-social-pension",
+    "title": "Social Pension for Indigent Senior Citizens",
+    "category": "Social Pension",
+    "agency": "CSWDO Silay • OSCA",
+    "benefit": "₱6,000 Cash Aid",
+    "deadline": "Jan 15, 2027",
+    "tag": "Sectoral",
+    "description": "Supplemental monthly pension for indigent senior citizens aged 60 and above who are not receiving any other pension from government or private institutions.",
     "rules": [
       {
-        "id": "r1",
-        "label": "Age 17 to 25 years old",
-        "status": "MET",
-        "note": "Age 21 verified from birthdate"
+        "id": "pension-r1",
+        "label": "At least 60 years old",
+        "field": "age",
+        "operator": ">=",
+        "value": "60",
+        "requirement": "At least 60 years old",
+        "fixHint": "Age is a fixed program requirement. Explore other programs that match your profile.",
+        "fixAction": "none"
       },
       {
-        "id": "r2",
-        "label": "Verified Barangay Residency",
-        "status": "MET",
-        "note": "Verified by Brgy. Jaro Proper"
+        "id": "pension-r2",
+        "label": "Monthly household income at most ₱12,000",
+        "field": "monthlyIncome",
+        "operator": "<=",
+        "value": "12000",
+        "requirement": "Monthly income at most ₱12,000",
+        "fixHint": "Add or update your monthly household income in Profile.",
+        "fixAction": "profile",
+        "fixField": "monthlyIncome"
       },
       {
-        "id": "r3",
-        "label": "Certificate of Enrollment (2026-2027)",
-        "status": "MET",
-        "note": "Verified school enrollment"
-      },
-      {
-        "id": "r4",
-        "label": "No Existing LGU Scholarship",
-        "status": "MET",
-        "note": "Confirmed from profile"
+        "id": "pension-r3",
+        "label": "Senior Citizen ID attached",
+        "field": "document",
+        "operator": "EXISTS",
+        "value": "Senior Citizen ID",
+        "requirement": "Senior Citizen ID",
+        "fixHint": "Upload your Senior Citizen ID for this application.",
+        "fixAction": "document"
       }
     ],
     "requiredDocuments": [
       {
-        "id": "req-2-1",
-        "name": "Certificate of Registration (COR)",
-        "description": "Current semester enrollment form",
-        "simulatedFileName": "certificate-of-registration.jpg",
-        "fileSize": "526 KB"
+        "id": "pension-doc-1",
+        "name": "Senior Citizen ID",
+        "description": "Issued by the Office for Senior Citizens Affairs",
+        "fileName": "senior-citizen-id.jpg",
+        "fileSize": "398 KB"
       },
       {
-        "id": "req-2-2",
-        "name": "School ID",
-        "description": "Front and back, clearly readable",
-        "simulatedFileName": "school-id.jpg",
-        "fileSize": "355 KB"
-      },
-      {
-        "id": "req-2-3",
+        "id": "pension-doc-2",
         "name": "Barangay Residency Certificate",
-        "description": "Proof of residency in Jaro Proper",
-        "simulatedFileName": "barangay-residency.jpg",
+        "description": "Proof of residency in Brgy. Hawaiian, Silay City",
+        "fileName": "barangay-residency.jpg",
         "fileSize": "301 KB"
       }
     ]
   },
   {
-    "id": "prog-3",
-    "title": "Senior Citizen Social Pension Plus",
-    "agency": "OSCA • LGU Welfare",
-    "benefit": "₱1,500 Monthly Stipend",
-    "deadline": "Dec 30, 2026",
-    "tag": "Sectoral",
-    "metCount": 2,
-    "totalRules": 4,
-    "description": "Monthly social pension augmentation for indigent senior citizens aged 60 and above without a regular SSS or GSIS pension.",
+    "id": "prog-educational",
+    "title": "Educational Financial Assistance for Tertiary Students",
+    "category": "Education",
+    "agency": "CSWDO Silay • Education Assistance",
+    "benefit": "Up to ₱10,000 / Semester",
+    "deadline": "Dec 31, 2026",
+    "tag": "Closing Soon",
+    "description": "Semestral educational assistance for low-income tertiary students residing in Silay City and enrolled in accredited colleges or universities.",
     "rules": [
       {
-        "id": "r1",
-        "label": "Age 60 years old or above",
-        "status": "UNMET",
-        "note": "Applicant profile age is under 60"
+        "id": "educ-r1",
+        "label": "At least 15 years old",
+        "field": "age",
+        "operator": ">=",
+        "value": "15",
+        "requirement": "At least 15 years old",
+        "fixHint": "Age is a fixed program requirement. Explore other programs that match your profile.",
+        "fixAction": "none"
       },
       {
-        "id": "r2",
-        "label": "OSCA Senior Citizen ID",
-        "status": "UNKNOWN",
-        "note": "Document not uploaded"
+        "id": "educ-r2",
+        "label": "At most 24 years old",
+        "field": "age",
+        "operator": "<=",
+        "value": "24",
+        "requirement": "At most 24 years old",
+        "fixHint": "Age is a fixed program requirement. Explore other programs that match your profile.",
+        "fixAction": "none"
       },
       {
-        "id": "r3",
-        "label": "Verified Barangay Residency",
-        "status": "MET",
-        "note": "Verified by Brgy. Jaro Proper"
+        "id": "educ-r3",
+        "label": "Monthly household income at most ₱20,000",
+        "field": "monthlyIncome",
+        "operator": "<=",
+        "value": "20000",
+        "requirement": "Monthly income at most ₱20,000",
+        "fixHint": "Add or update your monthly household income in Profile.",
+        "fixAction": "profile",
+        "fixField": "monthlyIncome"
       },
       {
-        "id": "r4",
-        "label": "No Regular Pension",
-        "status": "MET",
-        "note": "Declared in profile"
+        "id": "educ-r4",
+        "label": "Currently enrolled in an accredited school",
+        "field": "studentStatus",
+        "operator": "==",
+        "value": "true",
+        "requirement": "Current student status",
+        "fixHint": "Update your student declaration in Profile if you are currently enrolled.",
+        "fixAction": "profile",
+        "fixField": "isStudent"
+      },
+      {
+        "id": "educ-r5",
+        "label": "Certificate of Enrollment attached",
+        "field": "document",
+        "operator": "EXISTS",
+        "value": "Certificate of Enrollment",
+        "requirement": "Certificate of enrollment",
+        "fixHint": "Upload your current semester Certificate of Enrollment.",
+        "fixAction": "document"
       }
     ],
     "requiredDocuments": [
       {
-        "id": "req-3-1",
-        "name": "OSCA Senior Citizen ID",
-        "description": "Issued by the Office for Senior Citizens Affairs",
-        "simulatedFileName": "osca-id.jpg",
-        "fileSize": "398 KB"
+        "id": "educ-doc-1",
+        "name": "Certificate of Enrollment",
+        "description": "Current semester enrollment form from the school registrar",
+        "fileName": "certificate-of-enrollment.jpg",
+        "fileSize": "526 KB"
       },
       {
-        "id": "req-3-2",
-        "name": "Birth Certificate or Senior ID",
-        "description": "PSA birth certificate preferred",
-        "simulatedFileName": "birth-certificate.jpg",
-        "fileSize": "472 KB"
+        "id": "educ-doc-2",
+        "name": "Grades or Transcript",
+        "description": "Latest grades or transcript of records",
+        "fileName": "grades-transcript.jpg",
+        "fileSize": "355 KB"
+      },
+      {
+        "id": "educ-doc-3",
+        "name": "Valid Government ID",
+        "description": "PhilSys, driver's license, or student ID",
+        "fileName": "valid-id.jpg",
+        "fileSize": "612 KB"
       }
     ]
   },
   {
-    "id": "prog-4",
-    "title": "Micro-Enterprise Livelihood Starter Kit",
-    "agency": "PESO & Livelihood Division",
-    "benefit": "₱8,000 Seed Capital",
-    "deadline": "Jan 15, 2027",
-    "tag": "New",
-    "metCount": 3,
-    "totalRules": 3,
-    "description": "Seed capital and equipment package for displaced workers and aspiring home-based sari-sari or food vendors.",
+    "id": "prog-pwd",
+    "title": "PWD Assistive Device & Medical Assistance",
+    "category": "Person with Disability",
+    "agency": "CSWDO Silay • PWD Affairs",
+    "benefit": "Up to ₱7,500 Assistance",
+    "deadline": "Feb 28, 2027",
+    "tag": "PWD Support",
+    "description": "Assistance for persons with disability needing assistive devices, maintenance medicine, therapy, or other disability-related medical support.",
     "rules": [
       {
-        "id": "r1",
-        "label": "Verified Resident of Iloilo City",
-        "status": "MET",
-        "note": "Verified by Brgy. Jaro Proper"
+        "id": "pwd-r1",
+        "label": "Verified resident of Brgy. Hawaiian, Silay City",
+        "field": "residencyStatus",
+        "operator": "==",
+        "value": "VERIFIED",
+        "requirement": "Residency must be verified by Brgy. Hawaiian",
+        "fixHint": "Update your address or request residency re-verification in Profile.",
+        "fixAction": "profile",
+        "fixField": "addressLine"
       },
       {
-        "id": "r2",
-        "label": "Unemployed or Informal Sector Worker",
-        "status": "MET",
-        "note": "Matched from profile"
+        "id": "pwd-r2",
+        "label": "Monthly household income at most ₱18,000",
+        "field": "monthlyIncome",
+        "operator": "<=",
+        "value": "18000",
+        "requirement": "Monthly income at most ₱18,000",
+        "fixHint": "Add or update your monthly household income in Profile.",
+        "fixAction": "profile",
+        "fixField": "monthlyIncome"
       },
       {
-        "id": "r3",
-        "label": "Barangay Endorsement",
-        "status": "MET",
-        "note": "Eligible for barangay endorsement"
+        "id": "pwd-r3",
+        "label": "Registered person with disability",
+        "field": "pwdStatus",
+        "operator": "==",
+        "value": "true",
+        "requirement": "Registered PWD status",
+        "fixHint": "Update your PWD declaration in Profile if this applies to you.",
+        "fixAction": "profile",
+        "fixField": "isPwd"
+      },
+      {
+        "id": "pwd-r4",
+        "label": "PWD ID attached",
+        "field": "document",
+        "operator": "EXISTS",
+        "value": "PWD ID",
+        "requirement": "PWD identification card",
+        "fixHint": "Upload your PWD ID for this application.",
+        "fixAction": "document"
       }
     ],
     "requiredDocuments": [
       {
-        "id": "req-4-1",
-        "name": "Valid ID",
-        "description": "Any government-issued identification",
-        "simulatedFileName": "valid-id.jpg",
-        "fileSize": "612 KB"
+        "id": "pwd-doc-1",
+        "name": "PWD ID",
+        "description": "PWD identification card issued by the LGU",
+        "fileName": "pwd-id.jpg",
+        "fileSize": "421 KB"
       },
       {
-        "id": "req-4-2",
-        "name": "Simple Livelihood Proposal Form",
-        "description": "One-page plan for the proposed micro-business",
-        "simulatedFileName": "livelihood-proposal.jpg",
-        "fileSize": "289 KB"
+        "id": "pwd-doc-2",
+        "name": "Medical Certificate or Prescription",
+        "description": "Medical certificate, therapy plan, or prescription",
+        "fileName": "medical-certificate.jpg",
+        "fileSize": "688 KB"
+      },
+      {
+        "id": "pwd-doc-3",
+        "name": "Barangay Certificate of Indigency",
+        "description": "Issued by Brgy. Hawaiian within the last six months",
+        "fileName": "barangay-indigency.jpg",
+        "fileSize": "412 KB"
+      }
+    ]
+  },
+  {
+    "id": "prog-solo-parent",
+    "title": "Solo Parent Welfare Assistance",
+    "category": "Family Welfare",
+    "agency": "CSWDO Silay • Family Welfare",
+    "benefit": "Up to ₱5,000 Assistance",
+    "deadline": "Jan 31, 2027",
+    "tag": "Family",
+    "description": "Financial and case-management support for solo parents and their children, including referral to the Solo Parents Welfare Act benefits.",
+    "rules": [
+      {
+        "id": "solo-r1",
+        "label": "At least 18 years old",
+        "field": "age",
+        "operator": ">=",
+        "value": "18",
+        "requirement": "At least 18 years old",
+        "fixHint": "Age is a fixed program requirement. Explore other programs that match your profile.",
+        "fixAction": "none"
+      },
+      {
+        "id": "solo-r2",
+        "label": "Household with at least 3 members",
+        "field": "householdSize",
+        "operator": ">=",
+        "value": "3",
+        "requirement": "Household with at least 3 members",
+        "fixHint": "Update your household size in Profile.",
+        "fixAction": "profile",
+        "fixField": "householdSize"
+      },
+      {
+        "id": "solo-r3",
+        "label": "Monthly household income at most ₱15,000",
+        "field": "monthlyIncome",
+        "operator": "<=",
+        "value": "15000",
+        "requirement": "Monthly income at most ₱15,000",
+        "fixHint": "Add or update your monthly household income in Profile.",
+        "fixAction": "profile",
+        "fixField": "monthlyIncome"
+      },
+      {
+        "id": "solo-r4",
+        "label": "Registered solo parent",
+        "field": "soloParentStatus",
+        "operator": "==",
+        "value": "true",
+        "requirement": "Solo parent status",
+        "fixHint": "Update your solo parent declaration in Profile if this applies to you.",
+        "fixAction": "profile",
+        "fixField": "isSoloParent"
+      },
+      {
+        "id": "solo-r5",
+        "label": "Solo Parent ID or certification attached",
+        "field": "document",
+        "operator": "EXISTS",
+        "value": "Solo Parent ID or Certification",
+        "requirement": "Solo Parent ID / certification",
+        "fixHint": "Upload your Solo Parent ID or certification.",
+        "fixAction": "document"
+      }
+    ],
+    "requiredDocuments": [
+      {
+        "id": "solo-doc-1",
+        "name": "Solo Parent ID or Certification",
+        "description": "Solo Parent ID or barangay certification",
+        "fileName": "solo-parent-id.jpg",
+        "fileSize": "374 KB"
+      },
+      {
+        "id": "solo-doc-2",
+        "name": "Barangay Certificate of Residency",
+        "description": "Proof of residency in Brgy. Hawaiian, Silay City",
+        "fileName": "barangay-residency.jpg",
+        "fileSize": "301 KB"
       }
     ]
   }

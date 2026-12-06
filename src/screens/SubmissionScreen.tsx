@@ -227,7 +227,7 @@ export const SubmissionScreen: React.FC = () => {
             <View style={styles.sheetHandle} />
             <View style={styles.sheetHeader}>
               <View style={styles.sheetHeaderText}>
-                <Text style={styles.sheetEyebrow}>SIMULATED PICKER</Text>
+                <Text style={styles.sheetEyebrow}>DOCUMENT UPLOAD</Text>
                 <Text style={styles.sheetTitle}>Add a document</Text>
               </View>
               <TouchableOpacity
@@ -260,7 +260,7 @@ export const SubmissionScreen: React.FC = () => {
                   <View style={styles.sheetOptionText}>
                     <Text style={styles.sheetOptionName}>{option.name}</Text>
                     <Text style={styles.sheetOptionMeta}>
-                      Sample file • {option.fileSize}
+                      {option.docType} • {option.fileSize}
                     </Text>
                   </View>
                   <Ionicons name="add-circle" size={22} color={COLORS.primary} />
