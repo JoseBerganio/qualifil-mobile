@@ -2,7 +2,7 @@
   {
     "id": "prog-1",
     "title": "AICS Medical & Hospitalization Aid",
-    "agency": "CSWDO • Iloilo City",
+    "agency": "CSWDO • Silay City",
     "benefit": "Up to ₱10,000 Cash Aid",
     "deadline": "Open Rolling",
     "tag": "High Match",
@@ -12,9 +12,9 @@
     "rules": [
       {
         "id": "r1",
-        "label": "Verified Resident of Iloilo City",
+        "label": "Verified Resident of Silay City",
         "status": "MET",
-        "note": "Verified via Brgy. Jaro Proper"
+        "note": "Verified via Brgy. Hawaiian"
       },
       {
         "id": "r2",
@@ -61,7 +61,7 @@
   },
   {
     "id": "prog-2",
-    "title": "Iloilo Tertiary Educational Subsidy",
+    "title": "Talisay Tertiary Educational Subsidy",
     "agency": "City Scholarship Office",
     "benefit": "₱5,000 / Semester",
     "deadline": "Dec 18, 2026",
